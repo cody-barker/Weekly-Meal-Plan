@@ -101,7 +101,8 @@ button:focus-visible{outline:3px solid var(--teal);outline-offset:2px}
 
 <script>
 window.onerror=function(m,u,l){var a=document.getElementById('app');if(a)a.insertAdjacentHTML('beforeend','<p style="color:#c33;font-size:14px">Script error: '+String(m).replace(/</g,'&lt;')+' (line '+l+')</p>')};
-{
+(function(){
+'use strict';
 const R = [
  {id:'oats',k:'Breakfast',t:'Protein overnight oats',sv:4,su:'jars',time:'5 min + overnight',p:30,c:80,art:'jar',
   ing:[[3,'cup','rolled oats'],[3,'cup','plain Greek yogurt'],[2,'cup','milk (lactose-free works)'],[4,'tbsp','chia seeds'],[2,'','bananas'],[2,'cup','frozen berries'],[2,'tbsp','honey']],
@@ -221,7 +222,6 @@ document.addEventListener('change',e=>{if(e.target.id!=='ph'||!e.target.files[0]
 window.addEventListener('hashchange',render);
 try{render()}catch(err){app.innerHTML+='<p class="small">Error: '+String(err&&err.message||err).replace(/</g,'&lt;')+'</p>'}
 idb(()=>loadPh(()=>{if(Object.keys(PH).length){try{render()}catch(e2){}}}));
-}
+})();
 </script>
 </body>
-</html>
