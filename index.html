@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>Weekly Meal Prep</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: friendly kitchen helper, big and calm, readable from arm's length on a counter
+   IDEA: a tin of recipe cards; tap one, it opens flat on the counter
+   PICTURE: a drawn dish on every card, in a colour field per meal type
+   COLOUR and TYPE: warm white, charcoal ink, tomato red lead, butter yellow support, teal accent; Rubik throughout
+   LAYOUT: grid of cards; recipe opens to ingredients beside steps on a landscape iPad, stacked on narrow screens */
+:root{--bg:#fbf8f3;--card:#ffffff;--ink:#1f2326;--soft:#5d6468;--line:#e7e1d8;--red:#d9472b;--yel:#f6c445;--teal:#1d8a87;--done:#a9afb2;--shadow:0 2px 10px rgba(40,30,20,.08)}
+@media (prefers-color-scheme:dark){:root{--bg:#17191b;--card:#212427;--ink:#f1efe9;--soft:#a9afb2;--line:#33373b;--red:#ef6a4f;--yel:#f6c445;--teal:#3fb3ae;--done:#6c7276;--shadow:0 2px 10px rgba(0,0,0,.4)}}
+:root[data-theme=light]{--bg:#fbf8f3;--card:#ffffff;--ink:#1f2326;--soft:#5d6468;--line:#e7e1d8;--red:#d9472b;--teal:#1d8a87;--done:#a9afb2;--shadow:0 2px 10px rgba(40,30,20,.08)}
+:root[data-theme=dark]{--bg:#17191b;--card:#212427;--ink:#f1efe9;--soft:#a9afb2;--line:#33373b;--red:#ef6a4f;--teal:#3fb3ae;--done:#6c7276;--shadow:0 2px 10px rgba(0,0,0,.4)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 Rubik,-apple-system,Helvetica,Arial,sans-serif;overflow-x:hidden;-webkit-text-size-adjust:100%}
+h1,h2,h3{line-height:1.08;margin:0}
+button{font:inherit;color:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
+button:focus-visible{outline:3px solid var(--teal);outline-offset:2px}
+.wrap{max-width:1180px;margin:0 auto;padding:22px 20px 120px}
+.small{font-size:14px;color:var(--soft)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{display:flex;align-items:flex-end;justify-content:space-between;flex-wrap:wrap;margin-bottom:18px}
+.top h1{font-size:40px;font-weight:800;margin-right:16px}
+.top p{margin:6px 0 0;color:var(--soft)}
+.tabs{display:flex;flex-wrap:wrap;margin:14px 0 18px}
+.tab{min-height:48px;padding:0 20px;margin:0 8px 8px 0;border-radius:24px;border:2px solid var(--line);background:var(--card);font-weight:500}
+.tab.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));grid-gap:18px}
+.rc{display:block;text-align:left;padding:0;border:0;border-radius:18px;overflow:hidden;background:var(--card);box-shadow:var(--shadow);transition:transform .15s}
+.rc:active{transform:scale(.98)}
+.pic{position:relative;padding-top:57.5%;overflow:hidden;background:var(--line)}.pic svg,.pic img{position:absolute;top:0;left:0;width:100%;height:100%;display:block;object-fit:cover}
+.rc .in{padding:14px 16px 16px}
+.rc .k{font-size:13px;font-weight:700;color:var(--teal);text-transform:none}
+.rc h3{font-size:21px;margin:3px 0 6px}
+.mac{font-size:14px;color:var(--soft)}
+.mac b{color:var(--ink)}
+.plan{margin-top:30px;background:var(--card);border-radius:18px;padding:20px 22px;box-shadow:var(--shadow)}
+.plan h2{font-size:24px;margin-bottom:8px}
+.plan ul{margin:0;padding-left:20px}
+.plan li{margin:6px 0}
+</style>
+<div class="wrap" id="app">
+  <header class="top">
+    <div><h1>This week's meals</h1><p>Pick a meal, tap it, and cook.</p></div>
+  </header>
+</div>
+
+<style>
+.back{min-height:48px;padding:0 18px;border-radius:24px;border:2px solid var(--line);background:var(--card);font-weight:500;margin-bottom:16px}
+.hero{border-radius:22px;overflow:hidden;box-shadow:var(--shadow);background:var(--card)}
+.hero .pic{padding-top:34%}.acts{display:flex;flex-wrap:wrap}.acts .wake{margin-right:8px;display:inline-flex;align-items:center;cursor:pointer}
+.head{padding:18px 22px 20px}
+.head h2{font-size:38px;font-weight:800;margin:4px 0 10px}
+.chips{display:flex;flex-wrap:wrap}
+.chip{background:var(--bg);border:1px solid var(--line);border-radius:14px;padding:6px 12px;margin:0 8px 8px 0;font-size:15px;white-space:nowrap}
+.cols{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);grid-gap:22px;margin-top:22px;align-items:start}
+@media (max-width:760px){.cols{grid-template-columns:minmax(0,1fr)}.head h2{font-size:32px}.top h1{font-size:34px}}
+.panel{background:var(--card);border-radius:18px;padding:18px 20px;box-shadow:var(--shadow)}
+.panel h3{font-size:24px;margin-bottom:10px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap}
+.sticky{position:-webkit-sticky;position:sticky;top:12px}
+.scale{display:flex;margin:4px 0 12px}
+.scale button{min-height:44px;padding:0 14px;border:2px solid var(--line);background:var(--bg);margin-right:6px;border-radius:12px;font-size:15px}
+.scale button.on{border-color:var(--red);background:var(--red);color:#fff}
+.ing{list-style:none;margin:0;padding:0}
+.ing li{display:flex;align-items:flex-start;padding:10px 4px;border-top:1px solid var(--line);font-size:18px;cursor:pointer}
+.box{flex:none;width:28px;height:28px;border-radius:8px;border:2px solid var(--done);margin:1px 12px 0 0;display:flex;align-items:center;justify-content:center;color:#fff;font-size:18px;font-weight:700}
+.ing li.d .box,.st li.d .num{background:var(--teal);border-color:var(--teal)}
+.ing li.d .tx,.st li.d .tx{color:var(--done);text-decoration:line-through}
+.q{font-weight:700;white-space:nowrap}
+.st{list-style:none;margin:0;padding:0}
+.st li{display:flex;padding:14px 4px;border-top:1px solid var(--line);font-size:19px;cursor:pointer}
+.num{flex:none;width:38px;height:38px;border-radius:50%;background:var(--yel);color:#1f2326;font-weight:800;display:flex;align-items:center;justify-content:center;margin-right:14px}
+.st li.d .num{color:#fff}
+.tbtn{display:inline-block;margin-top:8px;min-height:44px;padding:0 16px;border-radius:22px;border:0;background:var(--red);color:#fff;font-weight:700;font-size:16px}
+.note{margin-top:14px;background:var(--bg);border-radius:12px;padding:12px 14px;font-size:16px}
+.reset{min-height:40px;padding:0 14px;border-radius:20px;border:1px solid var(--line);background:var(--bg);font-size:14px}
+</style>
+
+<style>
+.dock{position:fixed;left:0;right:0;bottom:0;padding:10px 14px calc(10px + env(safe-area-inset-bottom));display:flex;flex-wrap:wrap;justify-content:center;pointer-events:none;z-index:9}
+.tm{pointer-events:auto;display:flex;align-items:center;background:var(--ink);color:var(--bg);border-radius:30px;padding:6px 6px 6px 18px;margin:4px;box-shadow:0 6px 20px rgba(0,0,0,.25);font-size:18px}
+.tm b{font-size:24px;margin:0 12px;font-variant-numeric:tabular-nums}
+.tm button{min-width:44px;min-height:44px;border-radius:22px;border:0;background:rgba(255,255,255,.15);color:inherit;margin-left:4px;padding:0 12px}
+.tm.ring{background:var(--red);color:#fff;animation:pulse 1s infinite}
+@keyframes pulse{50%{transform:scale(1.05)}}
+.wake{min-height:44px;padding:0 16px;border-radius:22px;border:2px solid var(--line);background:var(--card);font-size:15px;margin-top:8px}
+.wake.on{border-color:var(--teal);color:var(--teal);font-weight:700}
+</style>
+<div class="dock" id="dock"></div>
+
+<script>
+{
+const R = [
+ {id:'oats',k:'Breakfast',t:'Protein overnight oats',sv:4,su:'jars',time:'5 min + overnight',p:30,c:80,art:'jar',
+  ing:[[3,'cup','rolled oats'],[3,'cup','plain Greek yogurt'],[2,'cup','milk (lactose-free works)'],[4,'tbsp','chia seeds'],[2,'','bananas'],[2,'cup','frozen berries'],[2,'tbsp','honey']],
+  st:[['Slice the bananas.'],['Split the oats, yogurt, milk and chia between 4 jars and stir each one well.'],['Top with banana, berries and a drizzle of honey. Lid the jars.'],['Refrigerate overnight, at least 6 hours. Eat cold or microwave 1 minute.']],
+  n:'Keeps 4 days in the fridge.'},
+ {id:'burritos',k:'Breakfast',t:'Freezer breakfast burritos',sv:8,su:'burritos',time:'30 min',p:25,c:55,art:'burrito',
+  ing:[[10,'','eggs'],[1,'can','black beans, drained'],[1,'lb','potatoes, diced small'],[1,'cup','shredded cheese'],[0.5,'cup','salsa'],[8,'','large flour tortillas'],[1,'tbsp','olive oil'],[0,'','salt and pepper']],
+  st:[['Heat the oven to 425°F. Toss the potatoes with oil and salt on a sheet pan and roast until golden.',25],['Scramble the eggs over medium-low heat until just set. Season with salt and pepper.',5],['Warm the tortillas in the microwave for 15 seconds so they roll without cracking.'],['Fill each tortilla with potatoes, eggs, beans, cheese and a spoon of salsa. Fold the sides in and roll tight.'],['Let them cool, wrap each in foil, and freeze.'],['To reheat: unwrap, wrap in a damp paper towel, microwave 2 minutes, flipping halfway.',2]],
+  n:'Keeps 2 to 3 months frozen.'},
+ {id:'salad',k:'Lunch',t:'Lentil, farro and feta salad',sv:4,su:'servings',time:'35 min',p:25,c:75,art:'salad',
+  ing:[[1,'cup','dry farro'],[1,'cup','dry green lentils'],[1,'','cucumber, diced'],[1,'cup','cherry tomatoes, halved'],[0.5,'','red onion, finely diced'],[4,'oz','feta, crumbled'],[2,'','lemons, juiced'],[0.25,'cup','olive oil'],[1,'tsp','dried oregano'],[0,'','salt and pepper']],
+  st:[['Boil the farro in a big pot of salted water until chewy-tender, then drain.',28],['At the same time, simmer the lentils in water until tender but not mushy, then drain.',20],['Spread both on a plate to cool while you chop the cucumber, tomatoes and onion.'],['Whisk the lemon juice, olive oil, oregano, salt and pepper.'],['Toss everything with the dressing and feta. Split into 4 containers.']],
+  n:'Gets better as it sits. Keeps 5 days.'},
+ {id:'noodles',k:'Lunch',t:'Sesame-ginger tofu noodles',sv:4,su:'servings',time:'30 min',p:33,c:80,art:'noodle',
+  ing:[[1,'block','extra-firm tofu, cubed'],[2.5,'cup','frozen shelled edamame'],[12,'oz','spaghetti or rice noodles'],[1,'bag','broccoli slaw'],[3,'','green onions, sliced'],[0.25,'cup','soy sauce'],[2,'tbsp','rice vinegar'],[2,'tbsp','toasted sesame oil'],[1,'tbsp','honey'],[1,'tbsp','grated ginger'],[2,'clove','garlic, grated'],[0,'','sriracha and sesame seeds']],
+  st:[['Heat the oven to 425°F. Pat the tofu dry, cube it, and bake on a lined pan until crisp at the edges.',25],['Cook the noodles, adding the edamame for the last 3 minutes. Drain and rinse cold so they don’t clump.',10],['Whisk soy sauce, vinegar, sesame oil, honey, ginger, garlic and sriracha.'],['Toss noodles, edamame, slaw, tofu and green onions with the sauce. Top with sesame seeds.']],
+  n:'Keeps 4 days. Eat cold or warm.'},
+ {id:'chicken',k:'Dinner',t:'Sheet-pan chicken and sweet potato',sv:4,su:'servings',time:'40 min',p:38,c:80,art:'sheet',
+  ing:[[1.5,'lb','boneless chicken thighs'],[2,'','large sweet potatoes, cubed'],[12,'oz','broccoli florets'],[2,'tbsp','olive oil'],[1,'tsp','smoked paprika'],[1,'tsp','garlic powder'],[1,'tsp','salt'],[4,'cup','cooked rice, to serve']],
+  st:[['Heat the oven to 425°F. Toss the sweet potatoes with half the oil and spices, spread on a sheet pan and roast.',15],['Toss the chicken and broccoli with the rest of the oil and spices. Add them to the pan.'],['Roast until the chicken reaches 165°F inside and the edges brown.',20],['Slice the chicken and serve over rice.']],
+  n:'Keeps 4 days.'},
+ {id:'curry',k:'Dinner',t:'Red lentil and chickpea curry',sv:5,su:'servings',time:'35 min',p:28,c:100,art:'curry',
+  ing:[[1.5,'cup','red lentils, rinsed'],[1,'can','chickpeas, drained'],[1,'can','lite coconut milk'],[1,'can','diced tomatoes'],[1,'','onion, diced'],[3,'clove','garlic, minced'],[1,'tbsp','grated ginger'],[2,'tbsp','curry powder'],[3,'cup','water'],[2,'cup','spinach'],[1,'tbsp','olive oil'],[0,'','salt, rice and Greek yogurt to serve']],
+  st:[['Sauté the onion in oil until soft, then add garlic, ginger and curry powder for 1 minute.',5],['Add lentils, chickpeas, coconut milk, tomatoes and water. Simmer, stirring now and then, until the lentils break down.',20],['Stir in the spinach until it wilts. Season with salt.'],['Serve over rice with a spoon of Greek yogurt.']],
+  n:'Freezes well. Keeps 5 days in the fridge.'},
+ {id:'chili',k:'Dinner',t:'Black bean and TVP chili',sv:6,su:'servings',time:'40 min',p:30,c:85,art:'chili',
+  ing:[[1.5,'cup','dry TVP'],[2,'can','black beans, drained'],[1,'can','kidney beans, drained'],[2,'can','crushed tomatoes (28 oz)'],[1,'','onion, diced'],[1,'','bell pepper, diced'],[3,'clove','garlic, minced'],[2,'tbsp','chili powder'],[2,'tsp','cumin'],[1,'tsp','salt'],[3,'cup','water or broth'],[1,'tbsp','olive oil'],[0,'','Greek yogurt, cheese and rice to serve']],
+  st:[['Sauté the onion and pepper in oil until soft. Add garlic, chili powder and cumin for 1 minute.',6],['Add the TVP, beans, tomatoes, salt and water. Stir well.'],['Simmer, stirring now and then. TVP soaks up liquid, so add more water if it gets too thick.',25],['Serve over rice with yogurt and cheese on top.']],
+  n:'Freezes great. Freeze half for another week.'},
+ {id:'salmon',k:'Dinner',t:'Teriyaki salmon rice bowls',sv:2,su:'bowls',time:'20 min',p:45,c:85,art:'salmon',
+  ing:[[2,'','salmon fillets, thawed'],[1,'cup','dry rice (or 3 cups cooked)'],[1,'cup','frozen edamame'],[1,'','cucumber, sliced'],[3,'tbsp','teriyaki glaze'],[0,'','sesame seeds and green onion']],
+  st:[['Start the rice if you don’t have any cooked.',18],['Heat the oven to 400°F. Brush the salmon with glaze and bake, brushing again halfway.',13],['Microwave the edamame for 2 minutes.',2],['Build bowls: rice, salmon, edamame, cucumber. Drizzle more glaze, top with seeds and green onion.']],
+  n:'Best fresh.'},
+ {id:'shakshuka',k:'Dinner',t:'Chickpea shakshuka',sv:2,su:'servings',time:'25 min',p:35,c:75,art:'skillet',
+  ing:[[6,'','eggs'],[1,'can','chickpeas, drained'],[1,'can','crushed tomatoes'],[1,'','onion, diced'],[1,'','bell pepper, diced'],[2,'clove','garlic, minced'],[1,'tsp','cumin'],[1,'tsp','paprika'],[2,'oz','feta'],[4,'','slices crusty bread'],[1,'tbsp','olive oil']],
+  st:[['Sauté onion and pepper in oil in a wide pan until soft. Add garlic, cumin and paprika for 1 minute.',6],['Add tomatoes and chickpeas. Simmer to thicken.',10],['Make 6 wells, crack in the eggs, cover, and cook until the whites set.',7],['Crumble feta over the top. Eat with toasted bread.']],
+  n:'Best fresh. Takes 25 minutes on a weeknight.'},
+ {id:'rice',k:'Prep',t:'Big pot of rice for the week',sv:6,su:'cups dry',time:'25 min',p:6,c:68,art:'rice',
+  ing:[[6,'cup','jasmine rice'],[9,'cup','water'],[1,'tsp','salt']],
+  st:[['Rinse the rice in a strainer until the water runs mostly clear.'],['Bring rice, water and salt to a boil in a big pot, then cover and turn to low.',15],['Turn off the heat and leave it covered to steam.',10],['Fluff, spread on a tray to cool, then pack into containers.']],
+  n:'Macros are per cup cooked. Keeps 5 days in the fridge.'}
+];
+
+const KIND={Breakfast:'#f6c445',Lunch:'#9bd3c8',Dinner:'#f19a7e',Prep:'#c9c2b6'};
+const PL={cup:'cups',can:'cans',clove:'cloves',block:'blocks',bag:'bags'};
+const app=document.getElementById('app'), dock=document.getElementById('dock');
+let filter='All';
+
+function store(id,v){try{if(v===undefined){return JSON.parse(localStorage.getItem('mp-'+id))||{ing:[],st:[],sc:1}}localStorage.setItem('mp-'+id,JSON.stringify(v))}catch(e){return {ing:[],st:[],sc:1}}}
+function fmt(q){if(!q)return '';const w=Math.floor(q+1e-9),f=q-w;const fr=[[0,''],[.25,'¼'],[.333,'⅓'],[.5,'½'],[.667,'⅔'],[.75,'¾'],[1,'']];let b=fr[0];fr.forEach(x=>{if(Math.abs(x[0]-f)<Math.abs(b[0]-f))b=x});const W=b[0]===1?w+1:w;return (W?W:'')+b[1]||'0'}
+function line(i,sc){const q=i[0]*sc,u=i[1];if(!i[0])return '<span class="tx">'+i[2]+'</span>';const uu=u?(' '+(q>1&&PL[u]?PL[u]:u)):'';return '<span class="tx"><span class="q">'+fmt(q)+uu+'</span> '+i[2]+'</span>'}
+
+/* cover art: clean line icons on a colour field */
+const COL={oats:['#f2b134','#c98712'],burritos:['#e8803a','#b95a1c'],salad:['#5c9e6e','#3c7a4f'],noodles:['#2d8f8b','#1d6a67'],chicken:['#d9572f','#a83b1a'],curry:['#e0a12a','#b07a10'],chili:['#b8412c','#87281a'],salmon:['#e2765a','#b5523a'],shakshuka:['#c9452f','#97301d'],rice:['#7d8a8f','#5b676c']};
+const ICON={
+ jar:'<rect x="152" y="66" width="96" height="124" rx="18"/><rect x="142" y="46" width="116" height="20" rx="7"/><path d="M152 118h96M176 92v0M200 96v0M222 90v0"/>',
+ burrito:'<g transform="rotate(-14 200 120)"><rect x="104" y="88" width="192" height="64" rx="32"/><path d="M150 90c10 20 10 40 0 60M200 89c10 20 10 42 0 62"/><ellipse cx="270" cy="120" rx="12" ry="22"/></g>',
+ bowl:'<path d="M104 112h192a96 80 0 0 1-192 0z"/><path d="M168 194h64"/>',
+ sheet:'<rect x="92" y="72" width="216" height="106" rx="14"/><path d="M76 125h16M308 125h16"/><circle cx="140" cy="110" r="14"/><rect x="178" y="98" width="24" height="24" rx="6"/><circle cx="250" cy="140" r="14"/><rect x="236" y="92" width="24" height="24" rx="6"/><circle cx="160" cy="148" r="10"/>',
+ skillet:'<circle cx="176" cy="122" r="68"/><path d="M244 122h84"/><circle cx="152" cy="106" r="18"/><circle cx="200" cy="140" r="18"/><circle cx="152" cy="106" r="6"/><circle cx="200" cy="140" r="6"/>',
+ pot:'<rect x="122" y="94" width="156" height="92" rx="16"/><path d="M110 108h12M278 108h12M118 94h164"/><path d="M176 82c0-14 48-14 48 0"/>'};
+const EXTRA={jar:'',burrito:'',sheet:'',skillet:'',pot:'',salad:'<path d="M176 100c0-30 20-44 46-48 2 26-14 44-46 48zM176 100c10-14 22-26 40-38"/>',noodle:'<path d="M228 42l-30 76M256 46l-40 72"/><path d="M140 112c12-10 24 10 36 0s24 10 36 0 24 10 36 0"/>',curry:'<path d="M170 62c-10 10 10 20 0 32M200 54c-10 12 10 22 0 36M230 62c-10 10 10 20 0 32"/>',chili:'<path d="M170 62c-10 10 10 20 0 32M200 54c-10 12 10 22 0 36M230 62c-10 10 10 20 0 32"/>',salmon:'<path d="M150 84c20-22 70-22 96 0-26 22-76 22-96 0zM246 84l22-14v28z"/>'};
+const SHAPE={jar:'jar',burrito:'burrito',sheet:'sheet',skillet:'skillet',rice:'pot',salad:'bowl',noodle:'bowl',curry:'bowl',chili:'bowl',salmon:'bowl'};
+function art(r){const c=COL[r.id]||['#888','#555'],sh=SHAPE[r.art];
+ return '<svg viewBox="0 0 400 230" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="'+r.t+'"><rect width="400" height="230" fill="'+c[0]+'"/><circle cx="200" cy="122" r="150" fill="'+c[1]+'" opacity=".35"/><circle cx="200" cy="122" r="104" fill="'+c[1]+'" opacity=".35"/><g fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round" stroke-linejoin="round">'+ICON[sh]+(EXTRA[r.art]||'')+'</g></svg>'}
+function pic(r){return PH[r.id]?'<div class="pic"><img src="'+PH[r.id]+'" alt="'+r.t+'"></div>':'<div class="pic" style="background:'+(COL[r.id]||['#888'])[0]+'">'+art(r)+'</div>'}
+
+/* photos saved on this device */
+let PH={},db=null;
+function idb(cb){try{const q=indexedDB.open('mealprep',1);q.onupgradeneeded=()=>q.result.createObjectStore('ph');q.onsuccess=()=>{db=q.result;cb()};q.onerror=()=>cb()}catch(e){cb()}}
+function loadPh(cb){if(!db)return cb();try{const tx=db.transaction('ph'),os=tx.objectStore('ph'),cur=os.openCursor();cur.onsuccess=()=>{const c=cur.result;if(c){PH[c.key]=c.value;c.continue()}else cb()};cur.onerror=()=>cb()}catch(e){cb()}}
+function savePh(id,v){if(v)PH[id]=v;else delete PH[id];try{const os=db.transaction('ph','readwrite').objectStore('ph');if(v)os.put(v,id);else os.delete(id)}catch(e){}}
+function shrink(file,cb){const u=URL.createObjectURL(file),im=new Image();im.onload=()=>{const m=1100,k=Math.min(1,m/Math.max(im.width,im.height)),cv=document.createElement('canvas');cv.width=Math.round(im.width*k);cv.height=Math.round(im.height*k);cv.getContext('2d').drawImage(im,0,0,cv.width,cv.height);URL.revokeObjectURL(u);cb(cv.toDataURL('image/jpeg',.82))};im.onerror=()=>cb(null);im.src=u}
+
+function home(){
+ const cats=['All','Breakfast','Lunch','Dinner','Prep'];
+ app.innerHTML='<header class="top"><div><h1>This week’s meals</h1><p>Pick a meal, tap it, and cook.</p></div></header>'+
+ '<nav class="tabs">'+cats.map(c=>'<button class="tab'+(c===filter?' on':'')+'" data-f="'+c+'">'+c+'</button>').join('')+'</nav>'+
+ '<div class="grid">'+R.filter(r=>filter==='All'||r.k===filter).map(r=>'<button class="rc" data-go="'+r.id+'">'+pic(r)+'<div class="in"><div class="k">'+r.k+' · '+r.time+'</div><h3>'+r.t+'</h3><div class="mac"><b>'+r.p+'g</b> protein · <b>'+r.c+'g</b> carbs · '+r.sv+' '+r.su+'</div></div></button>').join('')+'</div>'+
+ '<section class="plan"><h2>Sunday prep plan</h2><ul><li>Big pot of rice for the week.</li><li>Overnight oats and breakfast burritos.</li><li>Both lunches: farro salad and tofu noodles.</li><li>One big dinner: curry or chili. Freeze half.</li><li>Midweek, cook the chicken, salmon and shakshuka fresh.</li></ul><p class="small">Open a recipe and tap Add photo to use your own picture of the dish. Photos stay on this iPad. Macros are rough, per serving.</p></section>';
+}
+
+function recipe(r){
+ const s=store(r.id),sc=s.sc||1;
+ app.innerHTML='<button class="back" data-go="">‹ All meals</button>'+
+ '<div class="hero">'+pic(r)+'<div class="head"><div class="k" style="color:var(--teal);font-weight:700">'+r.k+'</div><h2>'+r.t+'</h2><div class="chips"><span class="chip">⏱ '+r.time+'</span><span class="chip">'+r.p+'g protein</span><span class="chip">'+r.c+'g carbs</span><span class="chip">Makes '+fmt(r.sv*sc)+' '+r.su+'</span></div>'+
+ '<div class="acts"><label class="wake">'+(PH[r.id]?'Change photo':'Add photo')+'<input type="file" accept="image/*" id="ph" style="display:none"></label>'+(PH[r.id]?'<button class="wake" id="rmph">Remove photo</button>':'')+'</div></div></div>'+
+ '<div class="cols"><section class="panel sticky"><h3>Ingredients <button class="reset" id="rs">Clear checks</button></h3><div class="scale">'+[[.5,'Half'],[1,'Normal'],[2,'Double']].map(o=>'<button data-sc="'+o[0]+'" class="'+(o[0]===sc?'on':'')+'">'+o[1]+'</button>').join('')+'</div>'+
+ '<ul class="ing">'+r.ing.map((i,n)=>'<li data-i="'+n+'" class="'+(s.ing.indexOf(n)>-1?'d':'')+'"><span class="box">✓</span>'+line(i,sc)+'</li>').join('')+'</ul></section>'+
+ '<section class="panel"><h3>Steps</h3><ol class="st">'+r.st.map((x,n)=>'<li data-s="'+n+'" class="'+(s.st.indexOf(n)>-1?'d':'')+'"><span class="num">'+(n+1)+'</span><div><div class="tx">'+x[0]+'</div>'+(x[1]?'<button class="tbtn" data-t="'+x[1]+'" data-l="'+r.t.split(' ')[0]+' step '+(n+1)+'">Start '+x[1]+' min timer</button>':'')+'</div></li>').join('')+'</ol><div class="note">'+r.n+'</div></section></div>';
+ window.scrollTo(0,0);
+}
+
+function render(){const id=location.hash.slice(1);const r=R.filter(x=>x.id===id)[0];if(r)recipe(r);else home()}
+
+/* timers */
+let T=[],ac=null,wl=null,tick=null;
+function beep(){try{if(!ac)return;const o=ac.createOscillator(),g=ac.createGain();o.frequency.value=880;o.connect(g);g.connect(ac.destination);g.gain.setValueAtTime(.25,ac.currentTime);g.gain.exponentialRampToValueAtTime(.001,ac.currentTime+.5);o.start();o.stop(ac.currentTime+.5)}catch(e){}}
+function drawDock(){dock.innerHTML=T.map((t,i)=>{const left=Math.max(0,Math.round((t.end-Date.now())/1000));const m=Math.floor(left/60),sec=left%60;return '<div class="tm'+(left===0?' ring':'')+'">'+t.l+'<b>'+(left===0?'Done!':m+':'+(sec<10?'0':'')+sec)+'</b>'+(left?'<button data-add="'+i+'">+1</button>':'')+'<button data-x="'+i+'">'+(left?'✕':'OK')+'</button></div>'}).join('')}
+function loop(){let ring=false;T.forEach(t=>{if(t.end<=Date.now())ring=true});if(ring&&Math.floor(Date.now()/1000)%2===0)beep();drawDock();if(!T.length){clearInterval(tick);tick=null}}
+function startTimer(min,l){try{if(!ac){const A=window.AudioContext||window.webkitAudioContext;ac=new A()}if(ac.state==='suspended')ac.resume()}catch(e){}T.push({end:Date.now()+min*60000,l:l});if(!tick)tick=setInterval(loop,1000);drawDock()}
+
+document.addEventListener('click',e=>{
+ const el=e.target.closest?e.target.closest('button,li'):null;if(!el)return;const d=el.dataset;
+ if(d.f){filter=d.f;home();return}
+ if(d.go!==undefined){location.hash=d.go;if(!d.go)render();return}
+ if(d.t){e.stopPropagation();startTimer(+d.t,d.l);return}
+ if(d.x!==undefined){T.splice(+d.x,1);drawDock();return}
+ if(d.add!==undefined){T[+d.add].end+=60000;drawDock();return}
+ const r=R.filter(x=>x.id===location.hash.slice(1))[0];if(!r)return;const s=store(r.id);
+ if(d.sc){s.sc=+d.sc;store(r.id,s);recipe(r);return}
+ if(el.id==='rmph'){savePh(r.id,null);recipe(r);return}
+ if(el.id==='rs'){s.ing=[];s.st=[];store(r.id,s);recipe(r);return}
+ const key=d.i!==undefined?'ing':d.s!==undefined?'st':null;if(!key)return;const n=+(d.i!==undefined?d.i:d.s);const at=s[key].indexOf(n);if(at>-1)s[key].splice(at,1);else s[key].push(n);store(r.id,s);el.classList.toggle('d');
+});
+document.addEventListener('change',e=>{if(e.target.id!=='ph'||!e.target.files[0])return;const r=R.filter(x=>x.id===location.hash.slice(1))[0];if(!r)return;shrink(e.target.files[0],d=>{if(d){savePh(r.id,d);recipe(r)}})});
+window.addEventListener('hashchange',render);
+idb(()=>loadPh(render));
+}
+</script>
+</body>
+</html>
