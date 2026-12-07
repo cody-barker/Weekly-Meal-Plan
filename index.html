@@ -100,6 +100,7 @@ button:focus-visible{outline:3px solid var(--teal);outline-offset:2px}
 <div class="dock" id="dock"></div>
 
 <script>
+window.onerror=function(m,u,l){var a=document.getElementById('app');if(a)a.insertAdjacentHTML('beforeend','<p style="color:#c33;font-size:14px">Script error: '+String(m).replace(/</g,'&lt;')+' (line '+l+')</p>')};
 {
 const R = [
  {id:'oats',k:'Breakfast',t:'Protein overnight oats',sv:4,su:'jars',time:'5 min + overnight',p:30,c:80,art:'jar',
@@ -170,7 +171,7 @@ function pic(r){return PH[r.id]?'<div class="pic"><img src="'+PH[r.id]+'" alt="'
 
 /* photos saved on this device */
 let PH={},db=null;
-function idb(cb){try{const q=indexedDB.open('mealprep',1);q.onupgradeneeded=()=>q.result.createObjectStore('ph');q.onsuccess=()=>{db=q.result;cb()};q.onerror=()=>cb()}catch(e){cb()}}
+function idb(cb){let done=false;const fin=()=>{if(!done){done=true;cb()}};setTimeout(fin,1500);try{const q=indexedDB.open('mealprep',1);q.onupgradeneeded=()=>q.result.createObjectStore('ph');q.onsuccess=()=>{db=q.result;fin()};q.onerror=fin}catch(e){fin()}}
 function loadPh(cb){if(!db)return cb();try{const tx=db.transaction('ph'),os=tx.objectStore('ph'),cur=os.openCursor();cur.onsuccess=()=>{const c=cur.result;if(c){PH[c.key]=c.value;c.continue()}else cb()};cur.onerror=()=>cb()}catch(e){cb()}}
 function savePh(id,v){if(v)PH[id]=v;else delete PH[id];try{const os=db.transaction('ph','readwrite').objectStore('ph');if(v)os.put(v,id);else os.delete(id)}catch(e){}}
 function shrink(file,cb){const u=URL.createObjectURL(file),im=new Image();im.onload=()=>{const m=1100,k=Math.min(1,m/Math.max(im.width,im.height)),cv=document.createElement('canvas');cv.width=Math.round(im.width*k);cv.height=Math.round(im.height*k);cv.getContext('2d').drawImage(im,0,0,cv.width,cv.height);URL.revokeObjectURL(u);cb(cv.toDataURL('image/jpeg',.82))};im.onerror=()=>cb(null);im.src=u}
@@ -218,7 +219,8 @@ document.addEventListener('click',e=>{
 });
 document.addEventListener('change',e=>{if(e.target.id!=='ph'||!e.target.files[0])return;const r=R.filter(x=>x.id===location.hash.slice(1))[0];if(!r)return;shrink(e.target.files[0],d=>{if(d){savePh(r.id,d);recipe(r)}})});
 window.addEventListener('hashchange',render);
-idb(()=>loadPh(render));
+try{render()}catch(err){app.innerHTML+='<p class="small">Error: '+String(err&&err.message||err).replace(/</g,'&lt;')+'</p>'}
+idb(()=>loadPh(()=>{if(Object.keys(PH).length){try{render()}catch(e2){}}}));
 }
 </script>
 </body>
